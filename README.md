@@ -4,7 +4,7 @@ Data and code of **IstMinibus-2026: De-identified GNSS Trips of Istanbul's Hail-
 153,487 completed line trips (38.1 million GNSS fixes, 108 lines, 22 operators; release 3) recorded in September 2026 by
 the mandated fleet trackers of Istanbul's minibuses.
 
-- **Data**: in `data/` of this repository (CC BY 4.0, see `data/LICENSE.md`); archived in Zenodo as version 3.0.1 (the DOI is shown on the Zenodo record).
+- **Data**: in `data/` of this repository (CC BY 4.0, see `data/LICENSE.md`); archived in Zenodo as version 3.0.2 (the DOI is shown on the Zenodo record).
 - **Article**: M. T. Büyükakkaşlar, *IstMinibus-2026: De-identified GNSS Trips of Istanbul's Hail-and-Ride Minibuses*, submitted to
   *European Transport Research Review*, 2026. <!-- TODO: update on acceptance -->
 - **Code licence**: MIT (`LICENSE`)
