@@ -1,0 +1,41 @@
+# How the data set was built
+
+`build_open_dataset.py` produced every published file. It reads the **private** tracking archive, so it
+cannot be re-run from the public data. It is published so that the anonymisation and the linkage-risk
+assessment can be inspected line by line and reused for other fleets.
+
+```
+python build/build_open_dataset.py --root <private input> --out <output folder> \
+       --min-vehicles-line 3 --min-vehicles-line-day 3 --jitter 300
+```
+
+`<output folder>/release/` holds the published files. `<output folder>/private/` holds the secret key
+(`salt.txt`), the trip-to-vehicle mapping and the detailed linkage table; it must never be published.
+Running the script again with the same `salt.txt` reproduces the same trip identifiers, codes and shifts.
+
+## Private input
+
+One folder per operator, named `<cluster>_<operator id>`, written by the fleet platform's export and the
+preprocessing of the article. Column names are those of the platform (Turkish).
+
+| File | Columns used | Meaning |
+|---|---|---|
+| `konum.parquet` | `imei`, `eventTime` (ms), `latitude`, `longitude`, `speed`, `heading`, `kontak`, `hiz_birim` | fixes; `imei` is the vehicle key, `kontak` the ignition state, `hiz_birim` the speed unit of the firmware (km/h or knots) |
+| `tam_sefer.parquet` | `imei`, `hat_ad`, `sid`, `t0`, `t1` (ms), `km`, `dk`, `n_kontrol` | completed trips (*Started* to *Completed*) of at least 1 km and 3 min; `hat_ad` line name, `n_kontrol` checkpoints of the line |
+| `ozet/sefer_ana.parquet` | `sid`, `ana`, `ust_sid` | overlap rule: `ana` marks the main (longest) trip of a set of overlapping trips, `ust_sid` its identifier |
+| `profil.parquet` | `imei`, `dt_medyan`, `profil` | median reporting interval and reporting profile of each tracker |
+| `daire.parquet` | `lat`, `lon`, `radius_m`, `company`, `deleted` | checkpoint circles of the line engine |
+
+## Linkage-risk assessment
+
+After the tables are written, the script attacks its own output. The true successor of a trip (the next
+released trip of the same vehicle within 60 min) is known from the private data. The adversary uses only
+released information: last and first fix of every trip, shifted times, operator code and sampling regime.
+
+- `nearest`: of the trips that start within `R` metres of a trip's last fix, pick the one closest in time.
+- `fifo`: terminal queue; trip ends are processed in time order and each takes the earliest candidate not yet assigned.
+- `single_candidate`: exactly one candidate exists and it is the true successor (strategy-free lower bound).
+
+Each setting (`R` of 250, 1000, 2500 m; shift `J` of 0 to 600 s) reports precision, recall, the share of all
+trips whose successor is found, and the length of the chains that correct links form.
+`print_paper_values.py` prints the numbers quoted in the article from `SUMMARY.json` and `linkage_risk.json`.

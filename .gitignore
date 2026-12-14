@@ -1,0 +1,12 @@
+# The de-identified data set (release 2) is in data/ and IS part of this repository.
+# Never commit private material (keys, trip-to-vehicle mapping) or the superseded release 1.
+private/
+release/
+release_v1/
+*.zip
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.DS_Store

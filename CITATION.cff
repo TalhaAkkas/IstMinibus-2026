@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software or the data set, please cite the data set and the article."
+title: "IstMinibus-2026: De-identified GNSS Trips of Istanbul's Hail-and-Ride Minibuses (data and code)"
+type: software
+version: 2.0.0
+date-released: 2026-12-14
+license: [MIT, CC-BY-4.0]
+repository-code: "https://github.com/USER/IstMinibus-2026"   # TODO: repository URL
+authors:
+  - family-names: "Büyükakkaşlar"
+    given-names: "Muhammet Talha"
+    orcid: "https://orcid.org/0009-0002-2248-677X"
+    affiliation: "İstanbul Ticaret University; Mamtaş Bilişim A.Ş."
+keywords: [paratransit, minibus, hail-and-ride, GNSS trajectories, Istanbul, open data, geoprivacy]
+references:
+  - type: dataset
+    title: "IstMinibus-2026: De-identified GNSS Trips of Istanbul's Hail-and-Ride Minibuses"
+    authors:
+      - family-names: "Büyükakkaşlar"
+        given-names: "Muhammet Talha"
+    year: 2026
+    url: "https://github.com/USER/IstMinibus-2026/tree/main/data"   # TODO: repository URL
+    # doi: 10.5281/zenodo.XXXXXXXX   # optional: DOI from the Zenodo–GitHub release
