@@ -39,3 +39,23 @@ released information: last and first fix of every trip, shifted times, operator 
 Each setting (`R` of 250, 1000, 2500 m; shift `J` of 0 to 600 s) reports precision, recall, the share of all
 trips whose successor is found, and the length of the chains that correct links form.
 `print_paper_values.py` prints the numbers quoted in the article from `SUMMARY.json` and `linkage_risk.json`.
+
+## Release 3 (published)
+
+`harden_release.py` turns the output of `build_open_dataset.py` into the published release. It also needs the
+private files, because the rules count vehicles.
+
+```
+# 1. harmonise device behaviour, group rule (k = 5)
+python build/harden_release.py --release <out>/release --private <out>/private --out <tmp> --speed-floor 5 --drop-heading
+# 2. compute device features of <tmp> and list the trips of device signatures shared by fewer than 5 vehicles
+#    (build/r12a_parmak_izi_ozellik.py, then build/r14_imza_eleme.py; comments are in Turkish)
+# 3. rebuild without those trips
+python build/harden_release.py --release <out>/release --private <out>/private --out <release3> \
+       --speed-floor 5 --drop-heading --exclude <private>/v3_exclude_signature_k5.txt
+```
+
+The script re-runs the chaining attack on the kept trips and writes `linkage_risk.json` and `HARDENING.json`.
+The fingerprint attacks (`build/r12b_parmak_izi.py`) and the combined and multi-seed chaining attacks
+(`build/r15_birlesik_saldiri.py`) need the private trip-to-vehicle mapping as ground truth; their results are in
+`docs/ANONYMISATION.md`.

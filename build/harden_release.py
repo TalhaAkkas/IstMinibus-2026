@@ -24,6 +24,11 @@ p = argparse.ArgumentParser()
 p.add_argument("--release", required=True); p.add_argument("--private", required=True); p.add_argument("--out", required=True)
 p.add_argument("--k", type=int, default=5); p.add_argument("--grid", type=int, default=5); p.add_argument("--heading-step", type=int, default=10)
 p.add_argument("--max-seconds", type=float, default=0)
+# release 3 options: harmonise device behaviour, then drop trips of rare device signatures
+p.add_argument("--resample", action="store_true", help="keep only fixes on the nominal grid (5/10/15 s) of the trip's tracker")
+p.add_argument("--speed-floor", type=float, default=0, help="blank speeds below this value (km/h) for every tracker")
+p.add_argument("--drop-heading", action="store_true", help="do not release the heading field")
+p.add_argument("--exclude", default="", help="file with one trip_id per line to leave out (e.g. rare device signatures)")
 A = p.parse_args(); T0 = time.time()
 for bad in ("CloudStorage", "Google Drive", "GoogleDrive", "iCloud", "Dropbox"):
     if bad in os.path.abspath(A.out): raise SystemExit(f"refusing to write data into a synced folder: {A.out}")
@@ -40,8 +45,12 @@ D["veh"] = D.op + "|" + D.imei
 g1 = D.groupby(["operator", "line", "sampling_regime", "reporting_profile"]).veh.transform("nunique")
 g2 = D.groupby(["operator", "sampling_regime", "reporting_profile"]).veh.transform("nunique")
 D["keep"] = (g1 >= A.k) & (g2 >= A.k)
+EXCL = set(open(A.exclude).read().split()) if A.exclude else set()
+D["excluded"] = D.trip_id.isin(EXCL)
+D["keep"] = D.keep & ~D.excluded
 KEEP = set(D.trip_id[D.keep])
-S = {"k": A.k, "grid_s": A.grid, "heading_step_deg": A.heading_step, "trips_in": int(len(D)), "trips_kept": int(D.keep.sum()),
+NOM = D.set_index("trip_id").sampling_regime.str.rstrip("s").astype(int).to_dict()
+S = {"k": A.k, "grid_s": A.grid, "heading_step_deg": None if A.drop_heading else A.heading_step, "resample": A.resample, "speed_floor_kmh": A.speed_floor, "trips_excluded_signature": int(D.excluded.sum()), "trips_in": int(len(D)), "trips_kept": int(D.keep.sum()),
      "trips_removed_k": int((~D.keep).sum()), "vehicles_in": int(D.veh.nunique()), "vehicles_kept": int(D.veh[D.keep].nunique()),
      "lines_in": int(D.line.nunique()), "lines_kept": int(D.line[D.keep].nunique()), "operators_kept": int(D.operator[D.keep].nunique())}
 print(json.dumps(S), flush=True)
@@ -57,9 +66,22 @@ for f in sorted(glob.glob(f"{REL}/fixes/fixes_*.parquet")):
     if len(x):
         x["t_s"] = (np.round(x.t_s.to_numpy() / A.grid) * A.grid).astype("int32")
         x = x.drop_duplicates(["trip_id", "t_s"], keep="first")
-        x["speed_kmh"] = np.round(x.speed_kmh.to_numpy()).astype("float32")
-        h = np.round(x.heading_deg.to_numpy() / A.heading_step) * A.heading_step
-        x["heading_deg"] = np.where(h >= 360, h - 360, h).astype("float32")
+        if A.resample:                                   # keep the fixes on the tracker's nominal grid, with the trip's own phase
+            nom = x.trip_id.map(NOM).to_numpy()
+            r = x.t_s.to_numpy() % nom
+            vc = pd.DataFrame({"t": x.trip_id.to_numpy(), "r": r}).value_counts().reset_index(name="c")
+            ph = vc.sort_values(["t", "c"]).drop_duplicates("t", keep="last").set_index("t").r
+            first = x.trip_id.ne(x.trip_id.shift()).to_numpy()
+            x = x[(r == x.trip_id.map(ph).to_numpy()) | first]
+        sp = np.round(x.speed_kmh.to_numpy())
+        if A.speed_floor > 0: sp = np.where(sp < A.speed_floor, np.nan, sp)
+        x["speed_kmh"] = sp.astype("float32")
+        if A.drop_heading:
+            x = x.drop(columns=["heading_deg"])
+        else:
+            h = np.round(x.heading_deg.to_numpy() / A.heading_step) * A.heading_step
+            x["heading_deg"] = np.where(h >= 360, h - 360, h).astype("float32")
+    if len(x) == 0: print(os.path.basename(f), "no trips left, file not written", flush=True); continue
     pq.write_table(pa.Table.from_pandas(x.reset_index(drop=True), preserve_index=False), o + ".tmp", compression="zstd"); os.replace(o + ".tmp", o)
     print(os.path.basename(f), len(x), "fixes", round(time.time() - T0), "s", flush=True)
 if not done: raise SystemExit("time limit reached; run again to continue")
