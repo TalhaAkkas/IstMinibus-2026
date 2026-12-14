@@ -4,7 +4,7 @@ title: "IstMinibus-2026: De-identified GNSS Trips of Istanbul's Hail-and-Ride Mi
 type: software
 version: 2.0.0
 date-released: 2026-12-14
-license: [MIT, CC-BY-4.0]
+license: CC-BY-4.0
 repository-code: "https://github.com/TalhaAkkas/IstMinibus-2026"
 authors:
   - family-names: "Büyükakkaşlar"

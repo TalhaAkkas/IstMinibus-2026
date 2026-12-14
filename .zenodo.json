@@ -1,0 +1,17 @@
+{
+  "title": "IstMinibus-2026: De-identified GNSS Trips of Istanbul's Hail-and-Ride Minibuses",
+  "upload_type": "dataset",
+  "description": "<p>De-identified GNSS tracks of 165,133 completed line trips (39.8 million fixes, 109 lines, 22 operators) of Istanbul's hail-and-ride minibuses (minibüs/dolmuş), recorded by the vehicles' mandated fleet trackers in September 2026, together with the code that built the data set, the measured re-identification risk and example analyses.</p><p>Release 2: device groups of at least five vehicles, fix times on a 5 s grid, integer speeds, headings rounded to 10 degrees, no vehicle identifiers. The data are de-identified, not anonymous; the residual risk is documented in docs/ANONYMISATION.md. Please do not attempt to re-identify vehicles, drivers or operators.</p><p>Data (folder data/): CC BY 4.0. Code: MIT.</p>",
+  "creators": [
+    {
+      "name": "Büyükakkaşlar, Muhammet Talha",
+      "affiliation": "İstanbul Ticaret University; Mamtaş Bilişim A.Ş.",
+      "orcid": "0009-0002-2248-677X"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "keywords": ["paratransit", "minibus", "dolmuş", "hail-and-ride", "GNSS trajectories", "probe vehicles", "Istanbul", "open data", "re-identification"],
+  "version": "2.0.0",
+  "language": "eng"
+}
