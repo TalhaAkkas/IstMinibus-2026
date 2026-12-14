@@ -2,10 +2,9 @@ cff-version: 1.2.0
 message: "If you use this software or the data set, please cite the data set and the article."
 title: "IstMinibus-2026: De-identified GNSS Trips of Istanbul's Hail-and-Ride Minibuses (data and code)"
 type: software
-version: 3.0.0
+version: 3.0.1
 date-released: 2026-12-14
 license: CC-BY-4.0
-doi: 10.5281/zenodo.25194944
 repository-code: "https://github.com/TalhaAkkas/IstMinibus-2026"
 authors:
   - family-names: "Büyükakkaşlar"
@@ -21,4 +20,3 @@ references:
         given-names: "Muhammet Talha"
     year: 2026
     url: "https://github.com/TalhaAkkas/IstMinibus-2026/tree/main/data"
-    doi: 10.5281/zenodo.25194944

@@ -1,7 +1,7 @@
 {
   "title": "IstMinibus-2026: De-identified GNSS Trips of Istanbul's Hail-and-Ride Minibuses",
   "upload_type": "dataset",
-  "description": "<p>De-identified GNSS tracks of 153,487 completed line trips (38.1 million fixes, 108 lines, 22 operators) of Istanbul's hail-and-ride minibuses (minibüs/dolmuş), recorded by the vehicles' mandated fleet trackers in September 2026, together with the code that built the data set, the risk under the evaluated re-identification attacks and example analyses.</p><p>Release 3 supersedes releases 2.0.0 and 2.0.1, which were withdrawn because device behaviour made some vehicles recognisable. Release 3: device groups and device signatures shared by at least five vehicles, fix times on a 5 s grid, integer speeds blanked below 5 km/h, no heading, no vehicle identifiers. The data are de-identified, not anonymous; the residual risk under the evaluated attacks is documented in docs/ANONYMISATION.md. Please do not attempt to re-identify vehicles, drivers or operators.</p><p>Data (folder data/): CC BY 4.0. Code: MIT.</p>",
+  "description": "<p>De-identified GNSS tracks of 153,487 completed line trips (38.1 million fixes, 108 lines, 22 operators) of Istanbul's hail-and-ride minibuses (minibüs/dolmuş), recorded by the vehicles' mandated fleet trackers in September 2026, together with the code that built the data set, the risk under the evaluated re-identification attacks and example analyses.</p><p>Release 3.0.1 supersedes versions 2.0.0, 2.0.1, 2.0.2 and 3.0, which were withdrawn: the 2.x versions because device behaviour made some vehicles recognisable, and 3.0 because it archived the release-2 data by mistake. Release 3: device groups and device signatures shared by at least five vehicles, fix times on a 5 s grid, integer speeds blanked below 5 km/h, no heading, no vehicle identifiers. The data are de-identified, not anonymous; the residual risk under the evaluated attacks is documented in docs/ANONYMISATION.md. Please do not attempt to re-identify vehicles, drivers or operators.</p><p>Data (folder data/): CC BY 4.0. Code: MIT.</p>",
   "creators": [
     {
       "name": "Büyükakkaşlar, Muhammet Talha",
@@ -22,6 +22,6 @@
     "open data",
     "re-identification"
   ],
-  "version": "3.0.0",
+  "version": "3.0.1",
   "language": "eng"
 }

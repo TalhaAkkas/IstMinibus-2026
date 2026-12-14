@@ -1,12 +1,10 @@
 # IstMinibus-2026: De-identified GNSS Trips of Istanbul's Hail-and-Ride Minibuses
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25194944.svg)](https://doi.org/10.5281/zenodo.25194944)
-
 Data and code of **IstMinibus-2026: De-identified GNSS Trips of Istanbul's Hail-and-Ride Minibuses** (short name: IstMinibus-2026), an open data set of
 153,487 completed line trips (38.1 million GNSS fixes, 108 lines, 22 operators; release 3) recorded in September 2026 by
 the mandated fleet trackers of Istanbul's minibuses.
 
-- **Data**: in `data/` of this repository (CC BY 4.0, see `data/LICENSE.md`); archived in Zenodo, https://doi.org/10.5281/zenodo.25194944 (version 2.0.1).
+- **Data**: in `data/` of this repository (CC BY 4.0, see `data/LICENSE.md`); archived in Zenodo as version 3.0.1 (the DOI is shown on the Zenodo record).
 - **Article**: M. T. Büyükakkaşlar, *IstMinibus-2026: De-identified GNSS Trips of Istanbul's Hail-and-Ride Minibuses*, submitted to
   *European Transport Research Review*, 2026. <!-- TODO: update on acceptance -->
 - **Code licence**: MIT (`LICENSE`)
