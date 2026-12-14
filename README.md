@@ -4,7 +4,7 @@ Data and code of **IstMinibus-2026: De-identified GNSS Trips of Istanbul's Hail-
 165,133 completed line trips (39.8 million GNSS fixes, 109 lines, 22 operators; release 2) recorded in September 2026 by
 the mandated fleet trackers of Istanbul's minibuses.
 
-- **Data**: in `data/` of this repository (CC BY 4.0, see `data/LICENSE.md`); archived copy: https://doi.org/10.5281/zenodo.XXXXXXXX <!-- TODO: DOI from the Zenodo–GitHub release, optional -->
+- **Data**: in `data/` of this repository (CC BY 4.0, see `data/LICENSE.md`); releases are archived in Zenodo.
 - **Article**: M. T. Büyükakkaşlar, *IstMinibus-2026: De-identified GNSS Trips of Istanbul's Hail-and-Ride Minibuses*, submitted to
   *European Transport Research Review*, 2026. <!-- TODO: update on acceptance -->
 - **Code licence**: MIT (`LICENSE`)
@@ -25,7 +25,7 @@ Cloning the repository downloads the data (217 MB). No file is larger than 25 MB
 ## Quick start
 
 ```bash
-git clone https://github.com/<user>/IstMinibus-2026.git   # TODO: repository URL
+git clone https://github.com/TalhaAkkas/IstMinibus-2026.git
 cd IstMinibus-2026
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt

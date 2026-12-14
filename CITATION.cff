@@ -5,7 +5,7 @@ type: software
 version: 2.0.0
 date-released: 2026-12-14
 license: [MIT, CC-BY-4.0]
-repository-code: "https://github.com/USER/IstMinibus-2026"   # TODO: repository URL
+repository-code: "https://github.com/TalhaAkkas/IstMinibus-2026"
 authors:
   - family-names: "Büyükakkaşlar"
     given-names: "Muhammet Talha"
@@ -19,5 +19,5 @@ references:
       - family-names: "Büyükakkaşlar"
         given-names: "Muhammet Talha"
     year: 2026
-    url: "https://github.com/USER/IstMinibus-2026/tree/main/data"   # TODO: repository URL
+    url: "https://github.com/TalhaAkkas/IstMinibus-2026/tree/main/data"
     # doi: 10.5281/zenodo.XXXXXXXX   # optional: DOI from the Zenodo–GitHub release
