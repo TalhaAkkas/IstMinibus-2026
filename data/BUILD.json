@@ -1,0 +1,21 @@
+{
+ "k_vehicles": 5,
+ "trips": 153487,
+ "subtrips": 73725,
+ "speed_cells": 18960,
+ "speed_cells_suppressed": 3614,
+ "speed_obs_kept": 37620279,
+ "speed_obs_all": 37844897,
+ "stop_cells": 59833,
+ "stop_cells_suppressed": 56683,
+ "stops_kept": 2756560,
+ "stops_all": 2894888,
+ "geohash_speed": 6,
+ "geohash_stops": 7,
+ "regime_counts": {
+  "10s": 70125,
+  "5s": 55614,
+  "15s": 27748
+ },
+ "seconds": 4
+}
