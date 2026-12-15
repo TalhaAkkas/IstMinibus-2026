@@ -1,118 +1,98 @@
 # IstMinibus-2026: De-identified GNSS Trips of Istanbul's Hail-and-Ride Minibuses
 
-Data and code of **IstMinibus-2026: De-identified GNSS Trips of Istanbul's Hail-and-Ride Minibuses** (short name: IstMinibus-2026), an open data set of
-153,487 completed line trips (38.1 million GNSS fixes, 108 lines, 22 operators; release 3) recorded in September 2026 by
-the mandated fleet trackers of Istanbul's minibuses.
+Data and code of **IstMinibus-2026: De-identified GNSS Trips of Istanbul's Hail-and-Ride Minibuses** (short name: IstMinibus-2026):
+153,487 completed line trips on 108 lines of 22 operators, recorded in September 2026 by the mandated fleet trackers of
+Istanbul's minibuses (release 3.1).
 
-- **Data**: in `data/` of this repository (CC BY 4.0, see `data/LICENSE.md`); archived in Zenodo as version 3.0.2 (the DOI is shown on the Zenodo record).
+The release has **two tiers**:
+
+| Tier | Where | Licence | Content |
+|---|---|---|---|
+| **Open** | `data/` of this repository; archived in Zenodo (version 3.1.0) | CC BY 4.0 | trip records (date, start hour, minutes, km, stops), sub-trips, lines, checkpoints, speeds and stops aggregated to cells, day types and hours |
+| **Controlled** | restricted Zenodo record, on request | data use agreement (`docs/ACCESS.md`) | the de-identified trajectories: 38.1 million GNSS fixes of the same trips, start times to the minute |
+
+Why two tiers: attacks with ground truth showed that single trajectories still let a well-informed adversary recognise
+many vehicles across days, and that suppressing the most exposed vehicles does not remove this risk
+(`docs/ANONYMISATION.md`). The trajectories are therefore shared only with researchers who accept the agreement.
+
 - **Article**: M. T. Büyükakkaşlar, *IstMinibus-2026: De-identified GNSS Trips of Istanbul's Hail-and-Ride Minibuses*, submitted to
   *European Transport Research Review*, 2026. <!-- TODO: update on acceptance -->
 - **Code licence**: MIT (`LICENSE`)
 
-The repository contains
-
 | Folder | Content |
 |---|---|
-| `data/` | the data set, release 3: trips, fixes (one Parquet file per operator), sub-trips, lines, checkpoints, chaining risk (185 MB) |
-| `istminibus/` | small library: loading the tables, stop extraction, down-sampling experiment, hidden-stop test |
-| `examples/` | four scripts that reproduce trip-level results of the article from the public data |
-| `build/` | the scripts that built the data set from the private archive (release 1) and hardened it (releases 2 and 3), including the risk assessments |
-| `docs/` | data dictionary, de-identification rules and measured residual risk |
+| `data/` | open tier (15 MB): `trips.csv`, `subtrips.csv`, `speed_cells.csv`, `stop_cells.csv`, `lines.csv`, `checkpoints.csv` |
+| `istminibus/` | small library: loading the trajectory tier, stop extraction, down-sampling experiment, hidden-stop test |
+| `examples/` | `05_open_tier.py` runs on the open tier; `01`–`04` need the trajectory tier |
+| `build/` | the scripts that built and de-identified the release and measured its risk |
+| `docs/` | data dictionary, de-identification and risk, access and data use agreement |
 | `tests/` | synthetic checks of the stop detector |
 
-Cloning the repository downloads the data (185 MB). No file is larger than 25 MB, so Git LFS is not needed.
-
-## Quick start
+## Quick start (open tier)
 
 ```bash
 git clone https://github.com/TalhaAkkas/IstMinibus-2026.git
 cd IstMinibus-2026
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python tests/test_stops.py
-python examples/01_quickstart.py data
+python examples/05_open_tier.py data
 ```
 
 ```python
-import istminibus as im
-
-root = "data"
-trips = im.load_trips(root)                       # one row per trip
-fixes = im.load_fixes(root, "O01")                # fixes of one operator
-stops = im.detect_stops(im.derive(fixes))         # stop extraction of the article
+import pandas as pd
+trips = pd.read_csv("data/trips.csv")            # one row per trip
+speed = pd.read_csv("data/speed_cells.csv")      # geohash-6 cell x day type x hour
+stops = pd.read_csv("data/stop_cells.csv")       # geohash-7 cell x day type x hour
 ```
 
-The fix table has 38 million rows. The examples therefore work operator by operator
-(`im.iter_fixes`) and sum counts; each runs in well under a minute on a laptop.
+## The open tier in brief
 
-## The data in brief
-
-| Table | Rows | Content |
+| File | Rows | Content |
 |---|---|---|
-| `trips.parquet` / `.csv` | 153,487 | codes, shifted start time, day type, duration, length |
-| `fixes/fixes_Oxx.parquet` | 38,078,386 | seconds since trip start (5 s grid), position, speed, ignition |
-| `subtrips.csv` | 73,725 | overlapping completed trips as intervals of their main trip |
+| `trips.csv` | 153,487 | operator and line codes, date, day type, start hour, minutes, km, checkpoints, sub-trips, inferred sampling regime, short stops, stopped minutes |
+| `subtrips.csv` | 73,725 | overlapping completed trips: parent trip, line, km, minutes |
+| `speed_cells.csv` | 18,960 | geohash-6 cell × day type × hour: observations, trips, median and 85th-percentile speed, share below 5 km/h |
+| `stop_cells.csv` | 59,833 | geohash-7 cell × day type × hour: short stops, trips, median duration |
 | `lines.csv` | 108 | trips, vehicles, median length and duration per line |
-| `checkpoints.csv` | 345 | checkpoint circles of the line engine touched by released fixes |
+| `checkpoints.csv` | 345 | checkpoint circles of the line engine |
+
+Cells are released only if at least five vehicles contribute to them (16% of the speed cells with 0.6% of the
+observations, and 49% of the stop cells with 4.8% of the stops, are suppressed).
 
 Three properties of the data matter for every analysis (details in `docs/DATA_DICTIONARY.md`):
 
 1. **No vehicle identifier.** Trips of one vehicle are not linked. Vehicle-level statistics are not possible.
-2. **Empty speeds are not missing data.** Most trackers do not send a speed at standstill, and some omit
-   speeds below about 9 km/h. Treat an empty `speed_kmh` as "slow or stopped" and decide with the positions.
-3. **Trackers differ.** The reporting interval (5 s, 10 s, 15 s) changes what can be detected. It is not a field;
-   infer it with `im.trip_sampling(root)` and compare like with like.
+2. **Coarse times.** The open tier gives the hour of a trip's start only; headways and departures cannot be studied.
+3. **Trackers differ.** The reporting interval (5, 10 or 15 s) changes which stops can be seen, and the
+   de-identification removed low-stopping trips of 15 s trackers. Compare stop rates within a regime and as relative changes.
 
-## Examples and expected output
+## Expected output
 
-Numbers below were produced with release 3 and this code. The sampling regime is inferred from the spacing of the fixes.
+`examples/05_open_tier.py data` (open tier):
 
-`examples/02_stops_per_trip.py` — short stops (up to 120 s, ignition on) per trip:
-
-| Inferred regime | Trips | Stops per km | Median stops per trip |
-|---|---|---|---|
-| 5 s | 55,614 | 3.33 | 25 |
-| 10 s | 70,125 | 2.01 | 13 |
-| 15 s | 27,748 | 2.05 | 11 |
-
-All trips: median 16 short stops, one every 396 m.
-
-`examples/03_downsampling_recall.py` — recall (%) of the stops visible at 5 s after thinning
-(54,233 trips with regular 5 s reporting, 11 operators; 1,442,327 reference stops):
-
-| Interval | <10 s | 10-20 s | 20-30 s | 30-60 s | 60-120 s | all ≤120 s |
-|---|---|---|---|---|---|---|
-| 10 s | 6.8 | 71.0 | 97.2 | 99.7 | 100.0 | 62.1 |
-| 15 s | 4.4 | 30.3 | 92.6 | 99.0 | 100.0 | 44.0 |
-| 30 s | 3.3 | 7.9 | 32.0 | 87.0 | 99.7 | 25.4 |
-| 60 s | 2.6 | 5.1 | 12.6 | 32.8 | 90.3 | 14.2 |
-
-`examples/04_hidden_stops.py` — hidden-stop test validated on 5 s tracks thinned to 15 s
-(3,379,088 pairs with both ends moving, 8.3% with a stop in between):
-
-| ρ below | Precision (%) | Recall (%) |
+| Inferred regime | Trips | Short stops per km |
 |---|---|---|
-| 0.5 | 82.3 | 22.8 |
-| 0.6 | 71.2 | 43.8 |
-| 0.7 | 59.6 | 63.7 |
+| 5 s | 55,614 | 3.33 |
+| 10 s | 70,125 | 2.01 |
+| 15 s | 27,748 | 2.05 |
 
-Applied to the 15 s trackers: 1,844,604 pairs with both ends moving, 5.1% flagged as hidden stops.
-On the continuous vehicle tracks of the whole fleet the article's supplement reports 75.1% precision and 50.2% recall at ρ below 0.6.
+The same figures result from `examples/02_stops_per_trip.py` on the trajectory tier. The 15 s figure is lower
+than the 2.31 of Table 4 of the article because 2,252 trips of 10 s trackers with irregular reporting are inferred as 15 s.
 
-### Why these differ from the article
+Examples `03` (down-sampling recall: 44.0% of the 5 s stops remain at 15 s) and `04` (hidden-stop test: 71.2%
+precision and 43.8% recall at ρ below 0.6) need the trajectory tier; see the article and `docs/ANONYMISATION.md`.
 
-The article analyses continuous vehicle tracks; the public data contain completed trips only, cut at the
-trip boundaries, and the release rounds fix times to a 5 s grid, blanks speeds below 5 km/h and leaves the regime to be inferred from the fixes.
-Stops per kilometre and recall after thinning are close to the article's values. The hidden-stop test
-loses recall (43.8% against 50.2% at ρ below 0.6), because the 5 s time grid blurs the intervals the test
-relies on; precision is almost unchanged (71.2% against 75.1%). Do not expect vehicle-hours, ignition-off stops, the congestion
-index or any vehicle-level figure to be reproducible from the public data.
+## Trajectory tier
+
+Request access through the restricted Zenodo record (the DOI is given in the article and in `CITATION.cff`
+once assigned) and accept the data use agreement in `docs/ACCESS.md`. The library and examples `01`–`04` then run on
+the unpacked folder: `python examples/01_quickstart.py /path/to/trajectories`.
 
 ## De-identification and responsible use
 
-The release removes vehicle identity rather than location and is de-identified, not anonymous; see
-`docs/ANONYMISATION.md` for the rules, the measured chaining and fingerprinting risk and what remains possible. Please do not attempt to re-identify vehicles, drivers or
-operators.
+See `docs/ANONYMISATION.md` for the rules and the risk of both tiers under the evaluated attacks. The open tier is licensed
+CC BY 4.0, which does not allow additional conditions; please nevertheless do not attempt to re-identify vehicles,
+drivers or operators. Two earlier versions, which published the trajectories openly, were withdrawn.
 
 ## Citation
 

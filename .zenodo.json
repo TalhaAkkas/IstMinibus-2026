@@ -1,7 +1,7 @@
 {
   "title": "IstMinibus-2026: De-identified GNSS Trips of Istanbul's Hail-and-Ride Minibuses",
   "upload_type": "dataset",
-  "description": "<p>De-identified GNSS tracks of 153,487 completed line trips (38.1 million fixes, 108 lines, 22 operators) of Istanbul's hail-and-ride minibuses (minibüs/dolmuş), recorded by the vehicles' mandated fleet trackers in September 2026, together with the code that built the data set, the risk under the evaluated re-identification attacks and example analyses.</p><p>Release 3.0.2 supersedes versions 2.0.0, 2.0.1, 2.0.2, 3.0 and 3.0.1, which were withdrawn: the 2.x versions because device behaviour made some vehicles recognisable, and 3.0 and 3.0.1 because they archived the release-2 data by mistake. Release 3: device groups and device signatures shared by at least five vehicles, fix times on a 5 s grid, integer speeds blanked below 5 km/h, no heading, no vehicle identifiers. The data are de-identified, not anonymous; the residual risk under the evaluated attacks is documented in docs/ANONYMISATION.md. Please do not attempt to re-identify vehicles, drivers or operators.</p><p>Data (folder data/): CC BY 4.0. Code: MIT.</p>",
+  "description": "<p>Open tier of IstMinibus-2026 (release 3.1): records of 153,487 completed line trips (108 lines, 22 operators) of Istanbul's hail-and-ride minibuses (minibüs/dolmuş), recorded by the vehicles' mandated fleet trackers in September 2026, with speeds and short stops aggregated to geohash cells, day types and hours (cells of at least five vehicles), line and checkpoint tables, and the code that built and de-identified the release and measured its re-identification risk.</p><p>The de-identified trajectories of the same trips (38.1 million GNSS fixes) are not in this record; they are shared under a data use agreement through a restricted record (see docs/ACCESS.md), because attacks with ground truth showed that single trajectories let a well-informed adversary recognise many vehicles across days (docs/ANONYMISATION.md).</p><p>Release 3.1 supersedes versions 2.0.0, 2.0.1, 2.0.2, 3.0 and 3.0.1, which published trajectories openly and were withdrawn. Please do not attempt to re-identify vehicles, drivers or operators.</p><p>Data (folder data/): CC BY 4.0. Code: MIT.</p>",
   "creators": [
     {
       "name": "Büyükakkaşlar, Muhammet Talha",
@@ -22,6 +22,6 @@
     "open data",
     "re-identification"
   ],
-  "version": "3.0.2",
+  "version": "3.1.0",
   "language": "eng"
 }

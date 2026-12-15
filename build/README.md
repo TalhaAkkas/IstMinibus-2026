@@ -59,3 +59,24 @@ The script re-runs the chaining attack on the kept trips and writes `linkage_ris
 The fingerprint attacks (`build/r12b_parmak_izi.py`) and the combined and multi-seed chaining attacks
 (`build/r15_birlesik_saldiri.py`) need the private trip-to-vehicle mapping as ground truth; their results are in
 `docs/ANONYMISATION.md`.
+
+## Release 3.1: two tiers
+
+Release 3.1 keeps the trajectories of release 3 but shares them only under a data use agreement, and publishes
+derived products openly.
+
+```
+python build/build_open_tier.py <release_3 folder> <private folder> <work folder> <out folder> 5
+```
+
+writes `trips.csv`, `subtrips.csv`, `speed_cells.csv` and `stop_cells.csv` (cells of at least five vehicles; the
+private trip-to-vehicle mapping is used only for this count) and copies `lines.csv` and `checkpoints.csv`. It needs
+`duckdb` for the cell aggregation.
+
+Risk and validation scripts of release 3.1:
+
+| Script | What it measures |
+|---|---|
+| `r19_arac_eleme_senaryo.py` | matching attack after suppressing the most exposed vehicles (12, 44, their matched trips, repeated suppression); vehicle- and operator-cluster bootstrap intervals; random forest trained on trips of the first three days labelled with their vehicle |
+| `r20_rejim_secim.py` | confusion of configured and inferred sampling regime; stop rates of released and removed trips per regime |
+| `r21_acik_katman_risk.py` | chaining and fingerprint attacks on the open tier |
