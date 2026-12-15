@@ -12,3 +12,5 @@ __pycache__/
 .DS_Store
 data/fixes/
 *.parquet
+data/fixes/
+*.parquet
